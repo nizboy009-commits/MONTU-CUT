@@ -1,10 +1,9 @@
-name: Build MONTU CUT APK
+name: MONTU CUT APK Build
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
@@ -14,14 +13,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout project
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: npm
+          node-version: 22
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -33,30 +31,15 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Locate SDK Manager and install SDK
-        shell: bash
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
-          echo "Android SDK: $SDK_ROOT"
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | head -n 1)
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager not found"
-            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager
-            exit 1
-          fi
-          echo "Using: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-37" "platform-tools"
-
-      - name: Install dependencies
+      - name: Install npm dependencies
         run: npm ci
 
       - name: Build web app
         run: npm run build
 
-      - name: Generate Android project if missing
+      - name: Generate Android project
         run: |
-          if [ ! -d android ]; then
+          if [ ! -f android/gradlew ]; then
             npx cap add android
           fi
 
@@ -64,9 +47,9 @@ jobs:
         run: npx cap sync android
 
       - name: Build APK
+        working-directory: android
         run: |
-          cd android
-          chmod +x gradlew
+          chmod +x ./gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
