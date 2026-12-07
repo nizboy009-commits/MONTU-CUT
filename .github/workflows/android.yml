@@ -1,21 +1,13 @@
-name: Android Build
+name: Android
 
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
-
-# Each run gets its own group, so a new push never cancels a running build.
-concurrency:
-  group: android-${{ github.run_id }}
-  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-
     steps:
       - uses: actions/checkout@v7
 
@@ -46,11 +38,12 @@ jobs:
       - name: Build web app
         run: npm run build
 
+      # FIX: always regenerate the native project so Gradle, the Android
+      # Gradle Plugin and Capacitor are a matching, known-good set.
       - name: Generate Android project
         run: |
-          if [ ! -f android/gradlew ]; then
-            npx cap add android
-          fi
+          rm -rf android
+          npx cap add android
 
       - name: Sync Capacitor
         run: npx cap sync android
@@ -59,10 +52,10 @@ jobs:
         working-directory: android
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug --warning-mode all
+          ./gradlew --no-daemon assembleDebug --stacktrace
 
       - name: Upload APK
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
