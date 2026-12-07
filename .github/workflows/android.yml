@@ -20,11 +20,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Node.js
+      # 2. Node.js 24
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       # 3. Java 21
@@ -35,7 +35,7 @@ jobs:
           java-version: 21
           cache: gradle
 
-      # 4. Android SDK Setup
+      # 4. Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -44,53 +44,76 @@ jobs:
           packages: |
             platform-tools
 
-      # 5. Install Android 36 SDK
+      # 5. Install Android SDK 36 quietly
       - name: Install Android SDK Packages
         shell: bash
         run: |
           set -euo pipefail
 
-          echo "Installing Android SDK 36..."
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          LOG="$RUNNER_TEMP/sdk-install.log"
 
-          sdkmanager --install \
+          test -x "$SDKMANAGER"
+
+          set +o pipefail
+          yes 2>/dev/null | "$SDKMANAGER" --licenses >/dev/null 2>&1
+          set -o pipefail
+
+          if ! "$SDKMANAGER" --install \
             "platforms;android-36" \
             "build-tools;36.0.0" \
-            "platform-tools"
-
-          echo "Verifying SDK..."
+            "platform-tools" > "$LOG" 2>&1; then
+            cat "$LOG"
+            exit 1
+          fi
 
           test -d "$ANDROID_HOME/platforms/android-36"
           test -d "$ANDROID_HOME/build-tools/36.0.0"
           test -x "$ANDROID_HOME/platform-tools/adb"
 
-          echo "Android SDK installation successful!"
+          echo "Android SDK installation verified!"
 
-      # 6. Install Dependencies
-      - name: Install npm Dependencies
+      # 6. Install npm dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      # 7. Build Web App
-      - name: Build Web Application
+      # 7. Check security vulnerabilities
+      - name: npm Security Audit
+        continue-on-error: true
+        run: |
+          npm audit --audit-level=high || true
+
+      # 8. Build Vite application
+      - name: Build Web App
         run: npm run build
 
-      # 8. Setup Capacitor
+      # 9. Setup Capacitor Android
       - name: Setup Capacitor Android
+        shell: bash
         run: |
-          if [ ! -f android/gradlew ]; then
+          set -euo pipefail
+
+          if [ ! -d android ]; then
+            echo "Creating Android project..."
             npx cap add android
+          fi
+
+          if [ ! -f android/gradlew ]; then
+            echo "ERROR: Android Gradle wrapper missing!"
+            exit 1
           fi
 
           npx cap sync android
 
-      # 9. Build APK
+      # 10. Build APK
       - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      # 10. Upload APK
-      - name: Upload APK Artifact
+      # 11. Upload APK
+      - name: Upload MONTU-CUT APK
         uses: actions/upload-artifact@v4
         with:
           name: MONTU-CUT-APK
