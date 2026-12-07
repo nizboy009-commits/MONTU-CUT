@@ -27,9 +27,15 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        continue-on-error: true
+        with:
+          cmdline-tools-version: latest
+          accept-android-sdk-licenses: true
 
-      - name: Install Android SDK 37
-        run: sdkmanager "platforms;android-37" "platform-tools"
+      - name: Accept SDK licenses and install SDK 37
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-37" "platform-tools"
 
       - name: Install dependencies
         run: npm ci
