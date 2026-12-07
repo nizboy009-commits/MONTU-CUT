@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,24 +21,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        continue-on-error: true
-        with:
-          cmdline-tools-version: latest
-          accept-android-sdk-licenses: true
 
-      - name: Accept SDK licenses and install SDK 37
+      - name: Locate SDK Manager and install SDK
+        shell: bash
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-37" "platform-tools"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          echo "Android SDK: $SDK_ROOT"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found"
+            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager
+            exit 1
+          fi
+          echo "Using: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-37" "platform-tools"
 
       - name: Install dependencies
         run: npm ci
@@ -57,3 +68,4 @@ jobs:
         with:
           name: MONTU-CUT-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
