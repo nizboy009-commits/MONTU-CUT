@@ -37,8 +37,8 @@ jobs:
         shell: bash
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          chmod +x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
           yes | "$SDKMANAGER" --install "platforms;android-37" "platform-tools"
 
       - name: Install dependencies
