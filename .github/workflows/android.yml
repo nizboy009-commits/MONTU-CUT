@@ -33,17 +33,13 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - name: Install Android SDK packages
+      - name: Accept licenses and install Android SDK
         shell: bash
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            echo "sdkmanager not found at $SDKMANAGER"
-            find "$ANDROID_HOME/cmdline-tools" -name sdkmanager
-            exit 1
-          fi
-          yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" --install "platforms;android-37" "platform-tools"
+          chmod +x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          yes | "$SDKMANAGER" --install "platforms;android-37" "platform-tools"
 
       - name: Install dependencies
         run: npm ci
