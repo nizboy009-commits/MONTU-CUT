@@ -1,0 +1,86 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #090910;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: #151522;
+}
+.top h2 span {
+  color: #a855f7;
+}
+button {
+  background: #242438;
+  color: white;
+  border: 1px solid #7136a8;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#export, .import {
+  background: #8b35dc;
+}
+main {
+  padding: 15px;
+}
+.preview {
+  background: #171720;
+  border-radius: 15px;
+  padding: 12px;
+}
+#screen {
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  position: relative;
+}
+#video {
+  display: none;
+  max-width: 100%;
+  max-height: 250px;
+}
+.welcome {
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  color: #a855f7;
+}
+.welcome small {
+  font-size: 12px;
+  color: white;
+}
+.import {
+  width: 100%;
+  margin-top: 15px;
+}
+h3 {
+  margin-top: 25px;
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.timeline {
+  background: #171720;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+#track {
+  background: #29243b;
+  padding: 18px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  color: #c9a5ff;
+}
