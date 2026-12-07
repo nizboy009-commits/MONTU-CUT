@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 
+def androidxCoreVersion = rootProject.ext.androidxCoreVersion
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -28,6 +29,13 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+configurations.configureEach {
+    resolutionStrategy.force(
+        "androidx.core:core:$androidxCoreVersion",
+        "androidx.core:core-ktx:$androidxCoreVersion"
+    )
 }
 
 dependencies {
